@@ -180,6 +180,7 @@ div.game{
 
 /* Mobile Screen Size */
 @media screen and (max-width: 800px) {
+    header h1::after { content:"(mobile)"; }
     footer img, footer h1{ display: none;}
     #menu{ transform: translate(-112%, 0px); }
     #menu button#closeMenu{ transform: translate(140px, 0px); }
