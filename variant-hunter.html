@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Variant Hunter | Figo Wee</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body id="home">
+        <header>
+            <a href="index.html#home" class="brand"><img src="Image/logo.png" alt="" width="35"> Figo Wee</a>
+            <nav>
+                <a href="index.html#home">Home</a>
+                <a href="index.html#about">About</a>
+                <a href="index.html#projects">Projects</a>
+                <a href="index.html#contact">Contact</a>
+            </nav>
+        </header>
+        <main class="project">
+            <a href="index.html#projects">← All projects</a>
+
+            <section class="split">
+                <div>
+                    <small>01 / IN DEVELOPMENT</small>
+                    <h1>Variant Hunter</h1>
+                    <p>How close can I get to the monster without spending all my stamina? That question drives each turn in my solo tactical game. The island changes with the seed, so players have to read the terrain before committing to a route.</p>
+                    <div class="tags">
+                        <b>Turn-based tactics</b>
+                        <b>PC</b>
+                        <b>3D</b>
+                    </div>
+                </div>
+                <div class="frame">
+                    <img src="Image/hunter-combat.png" alt="Hunter and monster facing each other on turn two">
+                </div>
+            </section>
+            <dl class="facts">
+                <div>
+                    <dt>Role</dt>
+                    <dd>Solo developer</dd>
+                </div>
+                <div>
+                    <dt>Development</dt>
+                    <dd>9 November 2026 - Present</dd>
+                </div>
+                <div>
+                    <dt>Engine</dt>
+                    <dd>Unity 6000.6.7f1</dd>
+                </div>
+                <div>
+                    <dt>Language</dt>
+                    <dd>C#</dd>
+                </div>
+            </dl>
+
+            <section class="split">
+                <div>
+                    <h2>Gameplay</h2>
+                    <p>The hunter starts each turn with three action points. Moving costs stamina, and each normal attack costs one action point. The player can strike any occupied monster tile in range, so the best approach depends on where the monster is standing.</p>
+                    <p>After the hunter acts, the monster takes its turn. I built the turn system to count both sides' turns as one round.</p>
+                </div>
+                <div class="frame">
+                    <img src="Image/hunter-gameplay.png" alt="Action menu with Move, Attack, Skills and Items">
+                </div>
+            </section>
+
+            <section class="trailer">
+                <h2>Alpha trailer</h2>
+                <iframe loading="lazy" src="https://www.youtube.com/embed/-jlWwcjZGh4?si=2areuENxZaLoe87v" title="Variant Hunter alpha trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <p><a href="https://youtu.be/-jlWwcjZGh4" target="_blank" rel="noopener">Watch on YouTube ↗</a></p>
+            </section>
+            <h2>How I built it</h2>
+
+            <section class="system split">
+                <div>
+                    <small>01 / SYSTEMS</small>
+                    <h3>A different island for each seed</h3>
+                    <p>I used Perlin noise to generate terrain. Early playtests showed that the island was too large, so I reduced its size while keeping an ocean border.</p>
+                    <details>
+                        <summary>Technical breakdown</summary>
+                        <p>Using the same seed lets me revisit the same terrain when I test movement changes. I kept seed 460048 as a reference.</p>
+                        <small>ILLUSTRATIVE PSEUDOCODE</small>
+                        <pre><code>for each tile in grid:
+    height = sampleNoise(tile, seed)
+    buildTile(tile, height)</code></pre>
+                    </details>
+                </div>
+                <div class="frame">
+                    <img src="Image/hunter-island.png" alt="Overhead view of a randomly generated island">
+                </div>
+            </section>
+
+            <section class="system split">
+                <div>
+                    <small>02 / SYSTEMS</small>
+                    <h3>Finding a route within budget</h3>
+                    <p>I adapted Dijkstra's algorithm to show every tile the hunter can reach with the stamina left this turn. Selecting a destination then gives the player a route.</p>
+                    <details>
+                        <summary>Technical breakdown</summary>
+                        <p>I explore the cheapest available tile first and skip routes that exceed the stamina budget. When I find a cheaper route, I record the previous tile so I can trace the path back from the destination.</p>
+                        <small>ILLUSTRATIVE PSEUDOCODE</small>
+                        <pre><code>current = takeLowestCost(frontier)
+for next in validNeighbours(current):
+    cost = spent[current] + stepCost(current, next)
+    if cost &lt;= stamina and cost &lt; bestCost(next):
+        spent[next] = cost
+        cameFrom[next] = current
+        queue(next, cost)</code></pre>
+                    </details>
+                </div>
+                <div class="frame">
+                    <img src="Image/hunter-movement.png" alt="Green movement path across blue reachable tiles">
+                </div>
+            </section>
+
+            <section class="system split">
+                <div>
+                    <small>03 / SYSTEMS</small>
+                    <h3>Moving a multi-tile monster</h3>
+                    <p>A large monster can stand next to the hunter even when its centre is several tiles away. I used its occupied tiles to determine when it can attack.</p>
+                    <details>
+                        <summary>Technical breakdown</summary>
+                        <p>The monster approaches until it can strike. Each attack spends an action point, so a monster that starts nearby can attack more than once. This example isolates the attack decision.</p>
+                        <small>ILLUSTRATIVE PSEUDOCODE</small>
+                        <pre><code>if adjacent(occupiedTiles, hunter) and AP &gt; 0:
+    attack(hunter)
+    AP = AP - 1</code></pre>
+                    </details>
+                </div>
+                <div class="frame">
+                    <img src="Image/hunter-attack.png" alt="Monster facing the hunter with orange tiles marking the danger zone">
+                </div>
+            </section>
+
+            <section class="system">
+                <div>
+                    <small>04 / SYSTEMS</small>
+                    <h3>Giving resistance three levels</h3>
+                    <p>I built resistance levels so an effect can become shorter or deal less damage. That gives me a way to add armour bonuses later.</p>
+                    <details>
+                        <summary>Technical breakdown</summary>
+                        <p>I tested level three immunity by applying a blocked effect and checking that it never became active. The status label stays hidden when the unit has no active effects.</p>
+                        <small>ILLUSTRATIVE PSEUDOCODE</small>
+                        <pre><code>if immuneTo(effect): return
+apply(adjustForResistance(effect, level))
+showActiveEffects()</code></pre>
+                    </details>
+                </div>
+            </section>
+
+            <section class="system">
+                <h2>What I learned</h2>
+                <p>The current build supports a hunt from the first turn through victory or defeat. One of my most useful debugging lessons came from a monster that couldn't approach the player. Aligning both units' movement rules to allow a one-level change in height got it moving again. Now I check terrain rules alongside the pathfinding code.</p>
+            </section>
+            <div class="links">
+                <a href="index.html#projects">← All projects</a>
+            </div>
+        </main>
+        <footer id="contact">
+            <h2>Get in touch</h2>
+            <a href="mailto:mrfigoat@gmail.com">mrfigoat@gmail.com ↗</a>
+        </footer>
+    </body>
+</html>

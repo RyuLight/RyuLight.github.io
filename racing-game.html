@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>That One Racing Game | Figo Wee</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body id="home">
+        <header>
+            <a href="index.html#home" class="brand"><img src="Image/logo.png" alt="" width="35"> Figo Wee</a>
+            <nav>
+                <a href="index.html#home">Home</a>
+                <a href="index.html#about">About</a>
+                <a href="index.html#projects">Projects</a>
+                <a href="index.html#contact">Contact</a>
+            </nav>
+        </header>
+        <main class="project race">
+            <a href="index.html#projects">← All projects</a>
+
+            <section class="split">
+                <div>
+                    <small>04 / PLAYABLE</small>
+                    <h1>That One<br>Racing Game</h1>
+                    <p>There's no finish line. Weave between cars and boulders, collect food and fuel, and see how far you can drive. And yes, you can shoot.</p>
+                    <div class="tags">
+                        <b>Endless driving</b>
+                        <b>Single player</b>
+                    </div>
+                    <div class="links">
+                        <a class="button" href="https://exryuw.itch.io/that-one-racing-game" target="_blank">Play on itch.io ↗</a>
+                        <small>PC BROWSER</small>
+                    </div>
+                </div>
+                <div class="frame">
+                    <img src="Image/race-cover.png" alt="Red player car approaching a green car in the opposite lane">
+                </div>
+            </section>
+            <dl class="facts">
+                <div>
+                    <dt>Role</dt>
+                    <dd>Solo developer & artist</dd>
+                </div>
+                <div>
+                    <dt>Assignment completed</dt>
+                    <dd>12 June 2025</dd>
+                </div>
+                <div>
+                    <dt>Estimated duration</dt>
+                    <dd>3-4 weeks</dd>
+                </div>
+                <div>
+                    <dt>Engine</dt>
+                    <dd>Unity 6</dd>
+                </div>
+                <div>
+                    <dt>Language</dt>
+                    <dd>C#</dd>
+                </div>
+            </dl>
+
+            <section class="split">
+                <div>
+                    <h2>Gameplay</h2>
+                    <p>I made this game for a school assignment, handling both the art and programming. I wanted each drive to feel unpredictable, so I varied the distance between gas stations. Players have to manage their supplies without knowing exactly when the next stop will appear.</p>
+                    <p>When the road widens and the prompt appears, press <kbd>E</kbd> to turn into the station or keep driving.</p>
+                </div>
+                <div class="frame">
+                    <img src="Image/race-turn.png" alt="The gas station turn-off appears at 103 metres with a prompt to press E">
+                </div>
+            </section>
+            <h2>How I built it</h2>
+
+            <section class="system split">
+                <div>
+                    <small>01 / GAMEPLAY</small>
+                    <h3>Steering through traffic</h3>
+                    <p>I built the vehicle movement and pickup systems. A fuel can might sit near a boulder, so a player has to decide whether to steer towards it or keep a safer line. Food and shields give players more reasons to change course.</p>
+                    <details>
+                        <summary>Technical breakdown · Object pooling</summary>
+                        <p>An endless road needs a steady stream of objects. I used object pooling so objects that leave play can be reused. This reduces the need to create and destroy objects throughout a run.</p>
+                        <small>ILLUSTRATIVE PSEUDOCODE</small>
+                        <pre><code>object = pool.takeAvailable()
+placeOnRoad(object)
+activate(object)
+
+when object leaves play:
+deactivate(object)
+pool.return(object)</code></pre>
+                    </details>
+                </div>
+                <div class="frame">
+                    <img src="Image/race-start.png" alt="The car at the start of a run with distance, fuel and ammunition indicators">
+                </div>
+            </section>
+
+            <section class="system split">
+                <div>
+                    <small>02 / GAS STATIONS</small>
+                    <h3>Pulling off the road</h3>
+                    <p>I built the gas stations and vehicle upgrade system. The upgrade menu shows the cost and the effect of each purchase. For example, spending 100 on fuel capacity increases the tank from 100 to 150.</p>
+                </div>
+                <div class="frame">
+                    <img src="Image/race-upgrades.png" alt="Upgrade menu offering a fuel capacity increase from 100 to 150">
+                </div>
+            </section>
+
+            <section class="system split">
+                <div>
+                    <small>03 / DEBUGGING</small>
+                    <h3>A pit stop that could end the run</h3>
+                    <p>During early tests, the player could die while the car was pulling into a gas station. The entry animation had already taken over, but the game was still spawning traffic and obstacles. The player could get hit without a chance to steer away.</p>
+                    <p>I used Unity Timeline to align the car's entry animation with the gameplay script. That kept new hazards from spawning during the cutscene.</p>
+                </div>
+                <div class="frame">
+                    <img src="Image/race-station.png" alt="The car turning right into the gas station during the entry animation">
+                </div>
+            </section>
+            <fieldset class="sequence">
+                <legend>Compare the timing</legend>
+                <input type="radio" name="timing" id="early">
+                <label for="early">Before</label>
+                <input type="radio" name="timing" id="fixed" checked>
+                <label for="fixed">After</label>
+                <div class="track" aria-live="polite">
+                    <b>Driving</b>
+                    <b>Entry cutscene</b>
+                    <b>Driving again</b>
+                    <div>Player steers</div>
+                    <div>Timeline moves car</div>
+                    <div>Player steers</div>
+                    <div>Spawns on</div>
+                    <div class="hazards">
+                        <strong class="before">Spawns on</strong>
+                        <strong class="after">Spawns paused</strong>
+                    </div>
+                    <div>Spawns on</div>
+                    <p class="before">Traffic can enter the scene while the player cannot steer.</p>
+                    <p class="after">New hazards wait until the player can steer again.</p>
+                </div>
+            </fieldset>
+            <details>
+                <summary>Technical breakdown · Synchronising the cutscene</summary>
+                <p>The key was to coordinate when the car changed hands and when the road could introduce new hazards. This simplified example illustrates the timing.</p>
+                <small>ILLUSTRATIVE PSEUDOCODE</small>
+                <pre><code>on station entry:
+    pause hazard spawning
+    play entry timeline
+
+on return to driving:
+    resume hazard spawning</code></pre>
+            </details>
+
+            <section class="system">
+                <h2>What I learned</h2>
+                <p>I finished the assignment with a playable browser build. The gas station taught me to test what the rest of the game is doing during a cutscene. Watching the car follow the right path only told me half the story. I also had to check what could hit it along the way.</p>
+            </section>
+            <div class="links">
+                <a href="index.html#projects">← All projects</a>
+                <a class="button" href="https://exryuw.itch.io/that-one-racing-game" target="_blank">Play on itch.io ↗</a>
+            </div>
+        </main>
+        <footer id="contact">
+            <h2>Get in touch</h2>
+            <a href="mailto:mrfigoat@gmail.com">mrfigoat@gmail.com ↗</a>
+        </footer>
+    </body>
+</html>
